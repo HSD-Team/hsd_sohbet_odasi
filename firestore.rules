@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Kulüp Sohbet Odası güvenlik kuralları.
+// Firebase Console → Firestore Database → Kurallar sekmesine yapıştırıp "Yayınla"ya basın.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /messages/{messageId} {
+      // TODO(S7) · Orta: Güvenlik kuralları
+      // Ne yapacaksınız: Şu an giriş yapan herkes her şeyi okuyup yazabiliyor: biri başkası
+      //   adına mesaj yazabilir, mesajları değiştirebilir ya da hepsini silebilir. Kuralları
+      //   sıkılaştırın.
+      // Adımlar:
+      //   1) Okuma yalnızca giriş yapanlara:
+      //        allow read: if request.auth != null;
+      //   2) Yeni mesaj (create) yalnızca kendi adına ve düzgünse. Koşulları && ile birleştirin:
+      //        request.auth != null
+      //        request.resource.data.senderId == request.auth.uid
+      //        request.resource.data.text is string
+      //        request.resource.data.text.size() > 0
+      //        request.resource.data.text.size() <= 500
+      //        request.resource.data.createdAt == request.time
+      //      (Son koşul, zamanı telefonun değil sunucunun yazdığını kontrol eder.)
+      //   3) Güncelleme ve silme şimdilik kimseye açık değil:
+      //        allow update, delete: if false;
+      //   4) Alttaki geçici kuralı silin.
+      // Bitti mi?: Console → Kurallar → "Kurallar Oyun Alanı" (Rules Playground) ile deneyin:
+      //   giriş yapmadan okuma reddedilir, başka birinin uid'iyle mesaj ekleme reddedilir,
+      //   kendi uid'inizle "Merhaba" eklemek izinlidir. Üç ekran görüntüsünü PR'a ekleyin.
+      allow read, write: if request.auth != null;
+    }
+  }
+}

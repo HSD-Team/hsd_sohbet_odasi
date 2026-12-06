@@ -1,0 +1,14 @@
+# Analiz ayarları. flutter analyze ve Android Studio bu kuralları kullanır.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+formatter:
+  # Sonunda virgül olan parametre listeleri satır satır kalır. Testlerdeki skip: satırı
+  # böylece kendi satırında durur ve tek satır silinerek açılır.
+  trailing_commas: preserve

@@ -1,0 +1,31 @@
+# HSD Flutter CI: her PR'da analiz ve testleri çalıştırır.
+name: Flutter CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    env:
+      # İsteğe bağlı: Settings → Secrets → Actions → FIREBASE_OPTIONS_DART
+      FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Firebase yapılandırması (secret yoksa demo ayarları)
+        run: |
+          if [ -n "$FIREBASE_OPTIONS_DART" ]; then
+            printf '%s\n' "$FIREBASE_OPTIONS_DART" > lib/firebase_options.dart
+          else
+            cp tool/firebase_options_demo.dart lib/firebase_options.dart
+          fi
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
